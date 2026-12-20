@@ -1,0 +1,44 @@
+name: i2i
+
+services:
+  postgres:
+    image: mirror.gcr.io/library/postgres:16
+    environment:
+      POSTGRES_USER: i2i
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: i2i
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "${PG_PORT}:5432"
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgresql://i2i:${PG_PASSWORD}@postgres:5432/i2i
+    ports:
+      - "127.0.0.1:${API_PORT}:8000"
+    depends_on:
+      - postgres
+
+  prometheus:
+    image: quay.io/prometheus/prometheus:latest
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT}:9090"
+
+  grafana:
+    image: mirror.gcr.io/grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+    volumes:
+      - ./monitoring/grafana:/etc/grafana/provisioning:ro
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT}:3000"
+
+volumes:
+  pgdata:

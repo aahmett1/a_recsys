@@ -1,0 +1,6 @@
+fastapi==0.168.1
+uvicorn==0.58.0
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
+prometheus-client==0.27.0
+prometheus-fastapi-instrumentator==8.1.1
